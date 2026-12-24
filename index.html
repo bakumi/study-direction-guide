@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ориентир | Выбор направления</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f1f5f4;color:#172e3b;font:16px/1.45 'Segoe UI',sans-serif}
+main{width:min(1110px,94%);margin:4vh auto}header{font-weight:700;letter-spacing:2px;color:#007569;font-size:13px}
+h1{font-size:clamp(28px,4vw,44px);margin:10px 0}h2{font-size:22px;margin:0 0 8px}p,small{color:#506373}
+article{display:grid;grid-template-columns:4fr 5fr;gap:22px;margin-top:24px}section{border:1px solid #dfe6e5;background:white;padding:26px;border-radius:20px}
+label,summary{display:flex;justify-content:space-between;font-weight:600;gap:12px}output,b{color:#007568}input{width:100%;margin:7px 0 20px;accent-color:#007568}
+button{color:#005d56;border:1px solid #86bcb8;background:white;padding:9px 18px;font:inherit;border-radius:10px;cursor:pointer}
+details{padding:10px 0}summary{cursor:pointer}summary:before{content:'＋';color:#007568}details[open] summary:before{content:'−'}b{margin-left:auto;white-space:nowrap}i{display:block;height:7px;border-radius:8px;background:#edf2f2;margin-top:9px;overflow:hidden}em{display:block;height:100%;background:#76a4b7}.top em{background:#008272}
+#hint{padding:12px;background:#e4f6ed;border-radius:8px;color:#11594f;margin:10px 0}footer{margin-top:20px;color:#506373;font-size:14px}
+@media(max-width:780px){article{grid-template-columns:1fr}section{padding:17px}}
+</style>
+<main><header>ОРИЕНТИР / АБИТУРИЕНТУ</header><h1>Какое направление выбрать?</h1>
+Оцените занятия по интересу к ним. Результат меняется сразу.
+<article><section><h2>Ваши интересы</h2><p>0 - не важно, 4 - очень интересно</p><div id="inputs"></div><button id="clear">Сбросить оценки</button></section>
+<section><h2>Сравнение направлений</h2><div id="hint" aria-live="polite"></div><div id="results"></div><small>Нажмите на направление, чтобы увидеть расчёт.</small></section></article>
+<footer>Учебная модель. Проценты отражают совпадение интересов с условным профилем. Они не показывают шансы поступления. Сверьте результат с учебными планами.</footer></main>
+<script src="model.js"></script><script>
+const sliders = criteria.map((name,i)=>{
+  const box=document.createElement('div');
+  box.innerHTML='<label for="q'+i+'">'+name+'<output>0</output></label><input id="q'+i+'" type="range" min="0" max="4" value="0">';
+  document.querySelector('#inputs').append(box);
+  const input=box.querySelector('input');
+  input.oninput=render;
+  return input;
+});
+function render(){
+  const data=rank(sliders.map(s=>Number(s.value)));
+  sliders.forEach(s=>s.parentElement.querySelector('output').value=s.value);
+  const winners=data.filter(d=>d.score===data[0].score);
+  document.querySelector('#hint').textContent=!data.length?'Выберите хотя бы одно занятие.':winners.length>1?'Равный результат: '+winners.map(d=>d.name).join(', '):'Сначала изучите направление «'+data[0].name+'»';
+  document.querySelector('#results').innerHTML=data.map(d=>
+    '<details class="'+(winners.includes(d)?'top':'')+'"><summary>'+d.name+'<b>'+d.percent.toLocaleString('ru')+' %</b></summary><p>'+d.topic+'</p><small>Вклад по порядку критериев: '+d.parts.join(' + ')+' = '+d.score+' из '+d.limit+'</small></details><i><em style="width:'+d.percent+'%"></em></i>').join('');
+}
+document.querySelector('#clear').onclick=()=>{sliders.forEach(s=>s.value=0);render()};
+render();
+</script></html>
